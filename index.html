@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab Maya - Budaya Hidup Sehat - SMA N 1 Sukasada</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at top right, #f0fdf4, #ecfdf5, #f0fdf4);
+        }
+        /* Custom scrollbar for inner tab contents so main layout never scrolls */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1;
+            border-radius: 20px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background-color: #94a3b8;
+        }
+    </style>
+</head>
+<body class="h-screen w-screen overflow-hidden flex flex-col text-slate-800">
+
+    <!-- HEADER BAR -->
+    <header class="bg-gradient-to-r from-emerald-600 to-teal-600 text-white px-6 py-3 flex items-center justify-between shadow-md shrink-0">
+        <div class="flex items-center gap-3">
+            <div class="bg-white/15 p-2 rounded-xl backdrop-blur-sm border border-white/20">
+                <i class="fa-solid fa-heart-pulse text-2xl text-emerald-100 animate-pulse"></i>
+            </div>
+            <div>
+                <h1 class="font-extrabold text-lg tracking-wide uppercase">LAB MAYA INTERAKTIF</h1>
+                <p class="text-xs text-emerald-100 font-medium">Budaya Hidup Sehat • Fase E • SMA N 1 Sukasada</p>
+            </div>
+        </div>
+        
+        <!-- AUDIO TOGGLE & REFRESH -->
+        <div class="flex items-center gap-3">
+            <button onclick="toggleMute()" id="mute-btn" class="bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded-lg flex items-center gap-2 text-sm transition-all border border-white/10">
+                <i id="mute-icon" class="fa-solid fa-volume-high"></i>
+                <span id="mute-text" class="font-semibold">Suara: ON</span>
+            </button>
+            <button onclick="resetLab()" class="bg-emerald-500 hover:bg-emerald-400 text-white px-4 py-1.5 rounded-lg flex items-center gap-2 text-sm font-semibold shadow-inner transition-all border border-emerald-400">
+                <i class="fa-solid fa-rotate-left"></i>
+                <span>Reset Lab</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN INTERACTIVE CONTAINER (Fixed 16:9 simulation area feeling) -->
+    <main class="flex-1 flex overflow-hidden p-4 gap-4">
+        
+        <!-- SIDEBAR NAVIGATION (Tabs Selector) -->
+        <nav class="w-64 bg-white rounded-2xl border border-slate-100 shadow-sm p-4 flex flex-col justify-between shrink-0">
+            <div class="space-y-2">
+                <p class="text-[10px] font-bold text-slate-400 tracking-wider uppercase px-3 mb-2">Menu Navigasi</p>
+                
+                <button onclick="switchTab('teori')" id="tab-teori" class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700">
+                    <i class="fa-solid fa-book-open text-base w-5"></i>
+                    <span>Teori Kesehatan</span>
+                </button>
+                
+                <button onclick="switchTab('prosedur')" id="tab-prosedur" class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700">
+                    <i class="fa-solid fa-clipboard-list text-base w-5"></i>
+                    <span>Prosedur Kerja</span>
+                </button>
+                
+                <button onclick="switchTab('simulasi')" id="tab-simulasi" class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 bg-emerald-600 text-white shadow-md shadow-emerald-200">
+                    <i class="fa-solid fa-gamepad text-base w-5"></i>
+                    <span>Simulasi Harian</span>
+                </button>
+                
+                <button onclick="switchTab('lkpd')" id="tab-lkpd" class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700">
+                    <i class="fa-solid fa-graduation-cap text-base w-5"></i>
+                    <span>LKPD Digital</span>
+                </button>
+                
+                <button onclick="switchTab('pengembang')" id="tab-pengembang" class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700">
+                    <i class="fa-solid fa-code text-base w-5"></i>
+                    <span>Pengembang</span>
+                </button>
+            </div>
+
+            <!-- Lab Info Badge -->
+            <div class="bg-gradient-to-br from-slate-50 to-slate-100 p-3 rounded-xl border border-slate-100">
+                <div class="flex items-center gap-2 mb-1">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Status Simulasi</span>
+                </div>
+                <p id="system-status-text" class="text-xs font-semibold text-slate-700">Siap dikonfigurasi</p>
+                <div class="mt-2 w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
+                    <div id="status-progress-bar" class="bg-emerald-500 h-1.5 w-1/4 transition-all duration-300"></div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- CONTENT PANEL AREA -->
+        <section class="flex-1 bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden flex flex-col relative">
+            
+            <!-- 1. TAB TEORI -->
+            <div id="content-teori" class="tab-content hidden absolute inset-0 p-6 flex flex-col overflow-y-auto custom-scrollbar">
+                <div class="mb-5">
+                    <h2 class="text-2xl font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-book-open text-emerald-600"></i>
+                        Pilar Utama Budaya Hidup Sehat (Fase E)
+                    </h2>
+                    <p class="text-sm text-slate-500">Mempelajari cara menjaga keseimbangan fisik, mental, dan emosional dalam kehidupan sehari-hari remaja.</p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <!-- Pilar 1 -->
+                    <div class="bg-emerald-50/50 p-4 rounded-xl border border-emerald-100 flex gap-4">
+                        <div class="bg-emerald-100 text-emerald-700 w-12 h-12 rounded-xl flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-apple-whole text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-slate-800 text-base mb-1">1. Pola Makan Seimbang</h3>
+                            <p class="text-xs text-slate-600 leading-relaxed">Mengonsumsi makanan kaya serat, vitamin, protein, dan karbohidrat kompleks sesuai porsi "Isi Piringku". Menghindari konsumsi gula, garam, dan lemak jenuh berlebih dari junk food.</p>
+                        </div>
+                    </div>
+
+                    <!-- Pilar 2 -->
+                    <div class="bg-cyan-50/50 p-4 rounded-xl border border-cyan-100 flex gap-4">
+                        <div class="bg-cyan-100 text-cyan-700 w-12 h-12 rounded-xl flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-dumbbell text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-slate-800 text-base mb-1">2. Aktivitas Fisik Teratur</h3>
+                            <p class="text-xs text-slate-600 leading-relaxed">Melakukan olahraga minimal 30 menit sehari (misal: jalan kaki, lari, bersepeda). Ini memicu pengeluaran endorfin yang meningkatkan kesehatan jantung dan mengendalikan stres.</p>
+                        </div>
+                    </div>
+
+                    <!-- Pilar 3 -->
+                    <div class="bg-blue-50/50 p-4 rounded-xl border border-blue-100 flex gap-4">
+                        <div class="bg-blue-100 text-blue-700 w-12 h-12 rounded-xl flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-bed text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-slate-800 text-base mb-1">3. Istirahat dan Tidur Cukup</h3>
+                            <p class="text-xs text-slate-600 leading-relaxed">Remaja membutuhkan tidur berkualitas sekitar 8-9 jam per hari. Kurang tidur menurunkan fungsi kognitif otak, melemahkan imunitas, dan mengacaukan regulasi hormon nafsu makan.</p>
+                        </div>
+                    </div>
+
+                    <!-- Pilar 4 -->
+                    <div class="bg-amber-50/50 p-4 rounded-xl border border-amber-100 flex gap-4">
+                        <div class="bg-amber-100 text-amber-700 w-12 h-12 rounded-xl flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-brain text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-slate-800 text-base mb-1">4. Kesehatan Mental & Hidrasi</h3>
+                            <p class="text-xs text-slate-600 leading-relaxed">Membatasi screen time (gawai) di bawah 2 jam sehari di luar kebutuhan belajar, mengelola tingkat stres, dan menjaga asupan hidrasi dengan minum minimal 8 gelas air mineral sehari.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Info Box Teori -->
+                <div class="mt-4 bg-gradient-to-r from-emerald-500 to-teal-500 text-white p-4 rounded-xl shadow-sm flex items-center justify-between">
+                    <div class="space-y-1">
+                        <h4 class="font-bold text-sm">Uji Pemahaman Anda melalui Simulasi!</h4>
+                        <p class="text-xs text-emerald-50">Pergilah ke tab Prosedur lalu lakukan konfigurasi di tab Simulasi untuk menguji dampak keputusan harian Anda.</p>
+                    </div>
+                    <button onclick="switchTab('prosedur')" class="bg-white text-emerald-700 font-bold text-xs px-4 py-2 rounded-lg hover:bg-slate-50 transition-colors">Buka Prosedur <i class="fa-solid fa-arrow-right ml-1"></i></button>
+                </div>
+            </div>
+
+            <!-- 2. TAB PROSEDUR -->
+            <div id="content-prosedur" class="tab-content hidden absolute inset-0 p-6 flex flex-col overflow-y-auto custom-scrollbar">
+                <div class="mb-5">
+                    <h2 class="text-2xl font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-clipboard-list text-emerald-600"></i>
+                        Panduan & Prosedur Praktikum
+                    </h2>
+                    <p class="text-sm text-slate-500">Ikuti langkah-langkah di bawah ini untuk mengoperasikan simulasi lab maya secara efektif.</p>
+                </div>
+
+                <div class="space-y-3">
+                    <div class="flex gap-4 items-start bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+                        <div class="bg-emerald-600 text-white font-bold w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-xs shadow-sm">1</div>
+                        <div>
+                            <h4 class="font-bold text-slate-800 text-sm">Atur Parameter Gaya Hidup Harian</h4>
+                            <p class="text-xs text-slate-600">Di tab <strong>Simulasi Harian</strong>, atur jam tidur, asupan air minum, durasi olahraga, durasi bermain HP (screen-time), dan pilih jenis asupan nutrisi harian Anda.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4 items-start bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+                        <div class="bg-emerald-600 text-white font-bold w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-xs shadow-sm">2</div>
+                        <div>
+                            <h4 class="font-bold text-slate-800 text-sm">Amati Indikator Kesehatan & Ekspresi Karakter</h4>
+                            <p class="text-xs text-slate-600">Perhatikan perubahan real-time pada indikator Energi, Fokus Belajar, Kesehatan Fisik, dan Kesehatan Mental berdasarkan kombinasi parameter yang Anda pilih.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4 items-start bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+                        <div class="bg-emerald-600 text-white font-bold w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-xs shadow-sm">3</div>
+                        <div>
+                            <h4 class="font-bold text-slate-800 text-sm">Jalankan Siklus 24 Jam</h4>
+                            <p class="text-xs text-slate-600">Klik tombol <strong>"Jalankan Simulasi Hari"</strong> untuk melihat jalannya waktu, mendengarkan efek suara aktivitas harian, dan mendapatkan Rapor Evaluasi Akhir Hari.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4 items-start bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+                        <div class="bg-emerald-600 text-white font-bold w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-xs shadow-sm">4</div>
+                        <div>
+                            <h4 class="font-bold text-slate-800 text-sm">Isi LKPD Digital</h4>
+                            <p class="text-xs text-slate-600">Setelah bereksperimen, buka tab <strong>LKPD Digital</strong> untuk menghitung Indeks Massa Tubuh (IMT/BMI), menjawab pertanyaan reflektif, dan menghasilkan lembar kerja cetak.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 text-center">
+                    <button onclick="switchTab('simulasi')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm px-6 py-2.5 rounded-xl shadow-lg shadow-emerald-200 transition-all inline-flex items-center gap-2">
+                        <span>Buka Simulasi Sekarang</span>
+                        <i class="fa-solid fa-gamepad"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3. TAB SIMULASI -->
+            <div id="content-simulasi" class="tab-content absolute inset-0 p-5 flex flex-col justify-between overflow-hidden">
+                <!-- Grid Top Part -->
+                <div class="grid grid-cols-12 gap-4 flex-1 overflow-hidden">
+                    
+                    <!-- INPUT PARAMETERS PANEL (Left) -->
+                    <div class="col-span-5 bg-slate-50 border border-slate-100 p-4 rounded-xl flex flex-col justify-between overflow-y-auto custom-scrollbar">
+                        <div class="space-y-4">
+                            <div class="border-b border-slate-200 pb-2">
+                                <h3 class="font-bold text-sm text-slate-700 flex items-center gap-2">
+                                    <i class="fa-solid fa-sliders text-emerald-600"></i>
+                                    Atur Aktivitas Harian Anda
+                                </h3>
+                            </div>
+
+                            <!-- Sleep Control -->
+                            <div class="space-y-1">
+                                <div class="flex justify-between items-center text-xs">
+                                    <span class="font-semibold text-slate-600"><i class="fa-solid fa-bed text-blue-500 mr-1.5"></i> Durasi Tidur</span>
+                                    <span id="sleep-val" class="font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">8 Jam</span>
+                                </div>
+                                <input id="sleep-input" type="range" min="3" max="12" value="8" step="1" 
+                                       class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-600"
+                                       oninput="updateParameters()">
+                                <p class="text-[10px] text-slate-400">Rekomendasi remaja: 8-9 jam.</p>
+                            </div>
+
+                            <!-- Water Control -->
+                            <div class="space-y-1">
+                                <div class="flex justify-between items-center text-xs">
+                                    <span class="font-semibold text-slate-600"><i class="fa-solid fa-glass-water text-cyan-500 mr-1.5"></i> Hidrasi (Air)</span>
+                                    <span id="water-val" class="font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">8 Gelas</span>
+                                </div>
+                                <input id="water-input" type="range" min="2" max="12" value="8" step="1" 
+                                       class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-600"
+                                       oninput="updateParameters()">
+                                <p class="text-[10px] text-slate-400">Rekomendasi: Minimal 8 gelas sehari.</p>
+                            </div>
+
+                            <!-- Exercise Control -->
+                            <div class="space-y-1">
+                                <div class="flex justify-between items-center text-xs">
+                                    <span class="font-semibold text-slate-600"><i class="fa-solid fa-person-running text-amber-500 mr-1.5"></i> Olahraga</span>
+                                    <span id="exercise-val" class="font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">30 Menit</span>
+                                </div>
+                                <input id="exercise-input" type="range" min="0" max="120" value="30" step="15" 
+                                       class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-600"
+                                       oninput="updateParameters()">
+                                <p class="text-[10px] text-slate-400">Rekomendasi: Minimal 30 menit sehari.</p>
+                            </div>
+
+                            <!-- Screen Time Control -->
+                            <div class="space-y-1">
+                                <div class="flex justify-between items-center text-xs">
+                                    <span class="font-semibold text-slate-600"><i class="fa-solid fa-mobile-screen-button text-purple-500 mr-1.5"></i> Gawai / Screen-Time</span>
+                                    <span id="screen-val" class="font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">2 Jam</span>
+                                </div>
+                                <input id="screen-input" type="range" min="1" max="8" value="2" step="1" 
+                                       class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-600"
+                                       oninput="updateParameters()">
+                                <p class="text-[10px] text-slate-400">Batas maksimal hiburan non-akademik: 2 jam.</p>
+                            </div>
+
+                            <!-- Food Diet Choice -->
+                            <div class="space-y-1">
+                                <label class="text-xs font-semibold text-slate-600 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-bowl-food text-orange-500"></i> Pola Makanan Harian
+                                </label>
+                                <select id="diet-input" onchange="updateParameters()" class="w-full bg-white border border-slate-200 rounded-lg p-2 text-xs font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                                    <option value="healthy" selected>Nutrisi Seimbang (Sayur, Protein, Serat)</option>
+                                    <option value="average">Makanan Cepat Saji Sedang (Variasi minim)</option>
+                                    <option value="unhealthy">Junk Food & Minuman Manis Berlebih</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Reset Parameter Inside Panel -->
+                        <div class="pt-3 border-t border-slate-200 flex justify-between items-center">
+                            <span class="text-[10px] text-slate-400 font-medium">SMA N 1 SUKASADA</span>
+                            <button onclick="resetParameters()" class="text-xs text-slate-500 hover:text-emerald-600 font-semibold flex items-center gap-1">
+                                <i class="fa-solid fa-arrow-rotate-left text-[10px]"></i> Reset Parameter
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- INTERACTIVE AVATAR (Middle) -->
+                    <div class="col-span-3 bg-slate-50/50 border border-slate-100 rounded-xl flex flex-col items-center justify-center p-4 relative overflow-hidden">
+                        
+                        <!-- Mini Title -->
+                        <span class="absolute top-3 left-3 text-[10px] font-bold text-slate-400 tracking-wider uppercase">Kondisi Karakter</span>
+                        
+                        <!-- Avatar Display Box -->
+                        <div class="flex flex-col items-center justify-center space-y-3">
+                            <div id="avatar-container" class="w-28 h-28 rounded-full bg-emerald-100 border-4 border-white shadow-md flex items-center justify-center text-6xl transition-all duration-300">
+                                😃
+                            </div>
+                            <div class="text-center">
+                                <h4 id="avatar-name" class="font-bold text-sm text-slate-800">Siswa Sehat (Putu)</h4>
+                                <span id="avatar-status-badge" class="mt-1 inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">Bugar & Fokus</span>
+                            </div>
+                        </div>
+
+                        <!-- Feedback bubble -->
+                        <div class="mt-4 bg-white border border-slate-100 rounded-xl p-2.5 text-[11px] text-center max-w-[200px] shadow-sm relative">
+                            <p id="avatar-feedback" class="text-slate-600 italic">"Pilihan hidupmu membuatku berenergi menjalani hari belajar di Sukasada!"</p>
+                            <!-- Little triangle pointing up -->
+                            <div class="absolute -top-1.5 left-1/2 -translate-x-1/2 w-3 h-3 bg-white border-t border-l border-slate-100 rotate-45"></div>
+                        </div>
+                    </div>
+
+                    <!-- GAUGES & METRICS PANEL (Right) -->
+                    <div class="col-span-4 bg-slate-50 border border-slate-100 p-4 rounded-xl flex flex-col justify-between">
+                        <div class="space-y-3.5">
+                            <div class="border-b border-slate-200 pb-2">
+                                <h3 class="font-bold text-sm text-slate-700 flex items-center gap-2">
+                                    <i class="fa-solid fa-chart-bar text-emerald-600"></i>
+                                    Indikator Kesehatan Remaja
+                                </h3>
+                            </div>
+
+                            <!-- Metric 1: Physical Health -->
+                            <div class="space-y-1">
+                                <div class="flex justify-between items-center text-xs">
+                                    <span class="font-semibold text-slate-600">Kesehatan Fisik</span>
+                                    <span id="metric-physical-text" class="font-bold text-slate-700">85%</span>
+                                </div>
+                                <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+                                    <div id="metric-physical-bar" class="bg-emerald-500 h-2.5 w-[85%] transition-all duration-300"></div>
+                                </div>
+                            </div>
+
+                            <!-- Metric 2: Mental Health -->
+                            <div class="space-y-1">
+                                <div class="flex justify-between items-center text-xs">
+                                    <span class="font-semibold text-slate-600">Kesehatan Mental & Mood</span>
+                                    <span id="metric-mental-text" class="font-bold text-slate-700">80%</span>
+                                </div>
+                                <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+                                    <div id="metric-mental-bar" class="bg-blue-500 h-2.5 w-[80%] transition-all duration-300"></div>
+                                </div>
+                            </div>
+
+                            <!-- Metric 3: Energy Level -->
+                            <div class="space-y-1">
+                                <div class="flex justify-between items-center text-xs">
+                                    <span class="font-semibold text-slate-600">Tingkat Energi</span>
+                                    <span id="metric-energy-text" class="font-bold text-slate-700">90%</span>
+                                </div>
+                                <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+                                    <div id="metric-energy-bar" class="bg-amber-500 h-2.5 w-[90%] transition-all duration-300"></div>
+                                </div>
+                            </div>
+
+                            <!-- Metric 4: Academic Focus -->
+                            <div class="space-y-1">
+                                <div class="flex justify-between items-center text-xs">
+                                    <span class="font-semibold text-slate-600">Fokus & Konsentrasi</span>
+                                    <span id="metric-focus-text" class="font-bold text-slate-700">75%</span>
+                                </div>
+                                <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+                                    <div id="metric-focus-bar" class="bg-purple-500 h-2.5 w-[75%] transition-all duration-300"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Button Area -->
+                        <div class="pt-3 border-t border-slate-200">
+                            <button onclick="startSimulation()" id="sim-control-btn" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 px-4 rounded-xl shadow-lg shadow-emerald-200 hover:shadow-xl transition-all duration-200 flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-play"></i>
+                                <span>JALANKAN SIMULASI HARI</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BOTTOM TIMELINE PROGRESS (Simulation Timeline) -->
+                <div class="mt-4 bg-slate-50 border border-slate-100 rounded-xl p-3 flex items-center justify-between gap-4 shrink-0">
+                    <span class="text-xs font-bold text-slate-500 tracking-wider shrink-0 uppercase flex items-center gap-1.5">
+                        <i class="fa-solid fa-clock text-emerald-600"></i>
+                        Garis Waktu Hari
+                    </span>
+                    <div class="flex-1 relative bg-slate-200 h-3 rounded-full overflow-hidden">
+                        <div id="timeline-progress" class="bg-emerald-500 h-full w-0 transition-all duration-100"></div>
+                    </div>
+                    <div class="flex items-center gap-3 shrink-0">
+                        <div class="bg-white border border-slate-200 px-3 py-1 rounded-lg text-xs font-extrabold text-slate-700 w-24 text-center">
+                            WAKTU: <span id="clock-display">06:00</span>
+                        </div>
+                        <div class="bg-white border border-slate-200 px-3 py-1 rounded-lg text-xs font-extrabold text-slate-700 w-28 text-center">
+                            AKTIVITAS: <span id="activity-display">-</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. TAB LKPD DIGITAL -->
+            <div id="content-lkpd" class="tab-content hidden absolute inset-0 p-5 flex flex-col overflow-hidden">
+                <div class="mb-3 shrink-0 flex justify-between items-center">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-graduation-cap text-emerald-600"></i>
+                            Lembar Kerja Peserta Didik (LKPD) Digital
+                        </h2>
+                        <p class="text-xs text-slate-500">Kalkulasi indeks kesehatan tubuh mandiri dan buat kesimpulan praktikum Anda.</p>
+                    </div>
+                    <button onclick="printLKPD()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-2 rounded-lg flex items-center gap-1.5 shadow-sm transition-all">
+                        <i class="fa-solid fa-file-pdf"></i>
+                        <span>Cetak Rapor LKPD</span>
+                    </button>
+                </div>
+
+                <!-- Inner scrollable form to keep layout contained -->
+                <div class="flex-1 overflow-y-auto custom-scrollbar space-y-4 pr-1">
+                    
+                    <!-- Section 1: Identitas & BMI Calculator -->
+                    <div class="grid grid-cols-12 gap-4 bg-slate-50 border border-slate-100 p-4 rounded-xl">
+                        <!-- Identitas Siswa -->
+                        <div class="col-span-5 space-y-3 border-r border-slate-200 pr-4">
+                            <h3 class="font-bold text-xs text-slate-500 uppercase tracking-wider">Identitas Praktikan</h3>
+                            <div class="space-y-2">
+                                <input id="student-name" type="text" placeholder="Nama Lengkap Siswa" class="w-full bg-white border border-slate-200 rounded-lg p-2 text-xs font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                                <div class="grid grid-cols-2 gap-2">
+                                    <input id="student-class" type="text" placeholder="Kelas" value="X (Fase E)" class="w-full bg-white border border-slate-200 rounded-lg p-2 text-xs font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                                    <input id="student-absent" type="text" placeholder="No. Absen" class="w-full bg-white border border-slate-200 rounded-lg p-2 text-xs font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- BMI / IMT Calculator -->
+                        <div class="col-span-7 space-y-3">
+                            <h3 class="font-bold text-xs text-slate-500 uppercase tracking-wider">Kalkulator Indeks Massa Tubuh (IMT)</h3>
+                            <div class="grid grid-cols-3 gap-3 items-end">
+                                <div>
+                                    <label class="text-[10px] font-bold text-slate-500 block mb-1">Berat Badan (kg)</label>
+                                    <input id="bmi-weight" type="number" value="55" min="30" max="150" class="w-full bg-white border border-slate-200 rounded-lg p-2 text-xs font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none" oninput="calculateBMI()">
+                                </div>
+                                <div>
+                                    <label class="text-[10px] font-bold text-slate-500 block mb-1">Tinggi Badan (cm)</label>
+                                    <input id="bmi-height" type="number" value="160" min="100" max="220" class="w-full bg-white border border-slate-200 rounded-lg p-2 text-xs font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none" oninput="calculateBMI()">
+                                </div>
+                                <div class="bg-white border border-slate-200 p-2 rounded-lg text-center">
+                                    <span class="text-[10px] font-bold text-slate-400 block">IMT Anda</span>
+                                    <span id="bmi-result-score" class="text-sm font-black text-slate-800">21.5</span>
+                                </div>
+                            </div>
+                            <div class="bg-emerald-50 border border-emerald-100 p-2.5 rounded-lg flex items-center justify-between">
+                                <span class="text-xs text-slate-600 font-medium">Status Kategori:</span>
+                                <span id="bmi-status-badge" class="font-extrabold text-xs text-emerald-700 bg-emerald-100 px-3 py-0.5 rounded-full">Normal (Ideal)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 2: Penyelidikan Karakter Simulasi -->
+                    <div class="bg-slate-50 border border-slate-100 p-4 rounded-xl space-y-3">
+                        <h3 class="font-bold text-xs text-slate-500 uppercase tracking-wider">Laporan Hasil Pengujian Simulasi</h3>
+                        <div class="grid grid-cols-4 gap-3 text-center">
+                            <div class="bg-white border border-slate-200 p-2.5 rounded-lg">
+                                <p class="text-[10px] text-slate-400 font-bold block mb-0.5">Tidur</p>
+                                <span id="lkpd-sleep" class="text-xs font-bold text-slate-700">8 Jam</span>
+                            </div>
+                            <div class="bg-white border border-slate-200 p-2.5 rounded-lg">
+                                <p class="text-[10px] text-slate-400 font-bold block mb-0.5">Asupan Air</p>
+                                <span id="lkpd-water" class="text-xs font-bold text-slate-700">8 Gelas</span>
+                            </div>
+                            <div class="bg-white border border-slate-200 p-2.5 rounded-lg">
+                                <p class="text-[10px] text-slate-400 font-bold block mb-0.5">Olahraga</p>
+                                <span id="lkpd-exercise" class="text-xs font-bold text-slate-700">30 Menit</span>
+                            </div>
+                            <div class="bg-white border border-slate-200 p-2.5 rounded-lg">
+                                <p class="text-[10px] text-slate-400 font-bold block mb-0.5">Skor Kesehatan</p>
+                                <span id="lkpd-health-score" class="text-xs font-extrabold text-emerald-600">85% (Bagus)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 3: Pertanyaan Analisis -->
+                    <div class="bg-slate-50 border border-slate-100 p-4 rounded-xl space-y-3">
+                        <h3 class="font-bold text-xs text-slate-500 uppercase tracking-wider">Analisis & Refleksi Mandiri</h3>
+                        
+                        <div class="space-y-3">
+                            <div>
+                                <label class="text-xs font-semibold text-slate-700 block mb-1">1. Bagaimana hubungan antara durasi tidur dengan tingkat kefokusan belajar siswa yang didapat dalam simulasi?</label>
+                                <textarea id="lkpd-q1" rows="2" class="w-full bg-white border border-slate-200 rounded-lg p-2 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none" placeholder="Ketik jawaban Anda disini..."></textarea>
+                            </div>
+                            <div>
+                                <label class="text-xs font-semibold text-slate-700 block mb-1">2. Mengapa konsumsi makanan manis berlebih dan junk food secara langsung menurunkan kesehatan fisik dan menyebabkan kelelahan cepat?</label>
+                                <textarea id="lkpd-q2" rows="2" class="w-full bg-white border border-slate-200 rounded-lg p-2 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none" placeholder="Ketik jawaban Anda disini..."></textarea>
+                            </div>
+                            <div>
+                                <label class="text-xs font-semibold text-slate-700 block mb-1">3. Rancanglah satu rencana perubahan budaya hidup sehat harian konkrit yang akan Anda terapkan segera secara mandiri!</label>
+                                <textarea id="lkpd-q3" rows="2" class="w-full bg-white border border-slate-200 rounded-lg p-2 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none" placeholder="Ketik rencana aksi Anda disini..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. TAB PENGEMBANG -->
+            <div id="content-pengembang" class="tab-content hidden absolute inset-0 p-6 flex flex-col justify-between overflow-y-auto custom-scrollbar">
+                <div class="space-y-4">
+                    <div class="mb-5 border-b border-slate-100 pb-4">
+                        <h2 class="text-2xl font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-code text-emerald-600"></i>
+                            Informasi Pengembang Lab Maya
+                        </h2>
+                        <p class="text-sm text-slate-500">Pengembangan Media Pembelajaran Interaktif SMA N 1 SUKASADA.</p>
+                    </div>
+
+                    <div class="flex gap-6 items-center bg-slate-50/50 p-5 rounded-2xl border border-slate-100">
+                        <div class="w-24 h-24 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white text-4xl shadow-md shrink-0">
+                            <i class="fa-solid fa-graduation-cap"></i>
+                        </div>
+                        <div class="space-y-1.5">
+                            <h4 class="text-lg font-black text-slate-800">Tim Pengembang SMA N 1 SUKASADA</h4>
+                            <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Mata Pelajaran: PJOK & Biologi (Kolaborasi Fase E)</p>
+                            <p class="text-xs text-slate-600 max-w-xl">
+                                Lab maya interaktif ini dirancang untuk mempermudah siswa memahami relevansi keputusan gaya hidup terhadap indikator biometrik dan fungsi akademis mereka di sekolah secara praktis.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-4">
+                        <div class="bg-white border border-slate-100 p-4 rounded-xl shadow-sm text-center">
+                            <i class="fa-solid fa-school text-emerald-500 text-lg mb-1"></i>
+                            <h5 class="font-bold text-xs text-slate-800">Instansi</h5>
+                            <p class="text-[10px] text-slate-500">SMA N 1 SUKASADA, Bali</p>
+                        </div>
+                        <div class="bg-white border border-slate-100 p-4 rounded-xl shadow-sm text-center">
+                            <i class="fa-solid fa-circle-check text-blue-500 text-lg mb-1"></i>
+                            <h5 class="font-bold text-xs text-slate-800">Kurikulum</h5>
+                            <p class="text-[10px] text-slate-500">Kurikulum Merdeka - Fase E</p>
+                        </div>
+                        <div class="bg-white border border-slate-100 p-4 rounded-xl shadow-sm text-center">
+                            <i class="fa-solid fa-clock text-amber-500 text-lg mb-1"></i>
+                            <h5 class="font-bold text-xs text-slate-800">Versi Rilis</h5>
+                            <p class="text-[10px] text-slate-500">v1.2.0 (Stabil - 2026)</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-6 border-t border-slate-100 pt-4 text-center text-[10px] text-slate-400 font-medium">
+                    © 2026 SMA N 1 SUKASADA. Semua Hak Cipta Dilindungi.
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- FOOTER STATS -->
+    <footer class="bg-slate-100 border-t border-slate-200 px-6 py-2.5 flex items-center justify-between text-xs font-medium text-slate-500 shrink-0">
+        <div>
+            Media Lab Maya: <span class="text-emerald-700 font-bold">Budaya Hidup Sehat SMA N 1 Sukasada</span>
+        </div>
+        <div class="flex items-center gap-4">
+            <span>Suhu Ideal Tubuh: <b class="text-slate-700">36.5 °C</b></span>
+            <span>Detak Jantung Istirahat: <b class="text-slate-700">72 bpm</b></span>
+            <span>Kalori Harian Target: <b class="text-slate-700">2200 kKal</b></span>
+        </div>
+    </footer>
+
+    <!-- RAPOR KESEHATAN MODAL DIALOG (End of Simulation) -->
+    <div id="result-modal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-100 overflow-hidden flex flex-col transform scale-95 transition-all duration-300">
+            <!-- Modal Header -->
+            <div class="bg-gradient-to-r from-emerald-600 to-teal-600 p-4 text-white text-center">
+                <i class="fa-solid fa-clipboard-check text-4xl mb-1 text-emerald-100"></i>
+                <h3 class="text-lg font-extrabold uppercase tracking-wide">Rapor Kesehatan Harian</h3>
+                <p class="text-xs text-emerald-100 font-medium">Evaluasi Praktikum Budaya Hidup Sehat</p>
+            </div>
+            
+            <!-- Modal Body -->
+            <div class="p-5 space-y-4">
+                <div class="text-center space-y-1">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Predikat Hari Ini</span>
+                    <h4 id="report-grade" class="text-2xl font-black text-emerald-600">SANGAT SEHAT & SEIMBANG</h4>
+                </div>
+
+                <div class="space-y-2 border-y border-slate-100 py-3 text-xs">
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Kesehatan Fisik Akhir:</span>
+                        <span id="report-physical" class="font-extrabold text-slate-700">90%</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Kesehatan Mental & Mood:</span>
+                        <span id="report-mental" class="font-extrabold text-slate-700">85%</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Efisiensi Belajar/Fokus:</span>
+                        <span id="report-focus" class="font-extrabold text-slate-700">80%</span>
+                    </div>
+                </div>
+
+                <!-- Evaluator Comment -->
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 text-xs italic text-center text-slate-600">
+                    <p id="report-comment">"Luar biasa! Pilihan hidup yang Anda buat adalah contoh teladan budaya hidup sehat bagi seluruh siswa SMA N 1 Sukasada."</p>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="p-4 bg-slate-50 border-t border-slate-100 flex gap-2">
+                <button onclick="closeResultModal()" class="flex-1 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-2.5 rounded-xl text-xs transition-colors">
+                    Tutup Rapor
+                </button>
+                <button onclick="goToLKPD()" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 rounded-xl text-xs shadow-md transition-colors">
+                    Pindahkan ke LKPD
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN JAVASCRIPT LOGIC -->
+    <script>
+        // State variables
+        let currentTab = 'simulasi';
+        let isMuted = false;
+        let isSimulating = false;
+        
+        // Simulation parameters
+        let params = {
+            sleep: 8,
+            water: 8,
+            exercise: 30,
+            screen: 2,
+            diet: 'healthy'
+        };
+
+        // Real-time metrics
+        let metrics = {
+            physical: 85,
+            mental: 80,
+            energy: 90,
+            focus: 75
+        };
+
+        // Audio Context initialization for sound effects
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        // Web Audio Sound Generators
+        function playSound(type) {
+            if (isMuted) return;
+            initAudio();
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            const now = audioCtx.currentTime;
+
+            if (type === 'click') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(600, now);
+                osc.frequency.exponentialRampToValueAtTime(100, now + 0.1);
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                osc.start(now);
+                osc.stop(now + 0.1);
+            } else if (type === 'success') {
+                // Happy chord
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(440, now); // A4
+                osc.frequency.setValueAtTime(554.37, now + 0.1); // C#5
+                osc.frequency.setValueAtTime(659.25, now + 0.2); // E5
+                osc.frequency.setValueAtTime(880, now + 0.3); // A5
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+                osc.start(now);
+                osc.stop(now + 0.5);
+            } else if (type === 'alert') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(120, now);
+                gain.gain.setValueAtTime(0.3, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                osc.start(now);
+                osc.stop(now + 0.3);
+            } else if (type === 'eat') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(300, now);
+                osc.frequency.setValueAtTime(200, now + 0.05);
+                osc.frequency.setValueAtTime(400, now + 0.1);
+                gain.gain.setValueAtTime(0.1, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+                osc.start(now);
+                osc.stop(now + 0.15);
+            } else if (type === 'exercise') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(400, now);
+                osc.frequency.exponentialRampToValueAtTime(800, now + 0.2);
+                gain.gain.setValueAtTime(0.1, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+                osc.start(now);
+                osc.stop(now + 0.2);
+            }
+        }
+
+        // Initialize Tab Switching
+        function switchTab(tabId) {
+            playSound('click');
+            
+            // Hide all tab content
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            
+            // Remove active classes from buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.className = "tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700";
+            });
+
+            // Show active content
+            document.getElementById(`content-${tabId}`).classList.remove('hidden');
+            
+            // Make clicked button look active
+            const activeBtn = document.getElementById(`tab-${tabId}`);
+            if (activeBtn) {
+                activeBtn.className = "tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 bg-emerald-600 text-white shadow-md shadow-emerald-200";
+            }
+            
+            currentTab = tabId;
+
+            // System Status Progress mapping
+            const progressMap = {
+                'teori': '20%',
+                'prosedur': '40%',
+                'simulasi': '60%',
+                'lkpd': '85%',
+                'pengembang': '100%'
+            };
+            const statusMap = {
+                'teori': 'Membaca Teori Pilar Kesehatan',
+                'prosedur': 'Mempelajari Prosedur Praktikum',
+                'simulasi': 'Siap dikonfigurasi & simulasi',
+                'lkpd': 'Mengerjakan LKPD Digital',
+                'pengembang': 'Menu Pengembang Lab Maya'
+            };
+
+            document.getElementById('status-progress-bar').style.width = progressMap[tabId];
+            document.getElementById('system-status-text').innerText = statusMap[tabId];
+        }
+
+        // Toggle Mute Feature
+        function toggleMute() {
+            isMuted = !isMuted;
+            const icon = document.getElementById('mute-icon');
+            const text = document.getElementById('mute-text');
+            if (isMuted) {
+                icon.className = "fa-solid fa-volume-xmark";
+                text.innerText = "Suara: OFF";
+            } else {
+                icon.className = "fa-solid fa-volume-high";
+                text.innerText = "Suara: ON";
+                playSound('click');
+            }
+        }
+
+        // Update real-time metric visualizer
+        function updateParameters() {
+            if (isSimulating) return;
+
+            // Read inputs
+            params.sleep = parseInt(document.getElementById('sleep-input').value);
+            params.water = parseInt(document.getElementById('water-input').value);
+            params.exercise = parseInt(document.getElementById('exercise-input').value);
+            params.screen = parseInt(document.getElementById('screen-input').value);
+            params.diet = document.getElementById('diet-input').value;
+
+            // Update UI value badges
+            document.getElementById('sleep-val').innerText = `${params.sleep} Jam`;
+            document.getElementById('water-val').innerText = `${params.water} Gelas`;
+            document.getElementById('exercise-val').innerText = `${params.exercise} Menit`;
+            document.getElementById('screen-val').innerText = `${params.screen} Jam`;
+
+            // Core Engine Logic for real-time impact
+            calculateImpact();
+            renderMetrics();
+        }
+
+        function calculateImpact() {
+            // Sleep impact (Optimal is 8-9 hours)
+            let sleepScore = 100 - Math.abs(params.sleep - 8.5) * 15;
+            
+            // Water hydration (Optimal >= 8 glasses)
+            let waterScore = params.water >= 8 ? 100 : (params.water / 8) * 100;
+            
+            // Exercise (Optimal 30-60 mins)
+            let exerciseScore = 100;
+            if (params.exercise < 30) {
+                exerciseScore = 50 + (params.exercise / 30) * 40;
+            } else if (params.exercise > 90) {
+                // Over-exercise causes physical strain
+                exerciseScore = 100 - (params.exercise - 90) * 0.5;
+            }
+
+            // Screen time impact (Optimal < 2 hours)
+            let screenScore = params.screen <= 2 ? 100 : 100 - (params.screen - 2) * 15;
+
+            // Diet impact
+            let dietScore = 100;
+            if (params.diet === 'average') dietScore = 70;
+            if (params.diet === 'unhealthy') dietScore = 40;
+
+            // Compute Final Gauges
+            metrics.physical = Math.round((sleepScore * 0.2) + (waterScore * 0.25) + (exerciseScore * 0.25) + (dietScore * 0.3));
+            metrics.mental = Math.round((sleepScore * 0.25) + (screenScore * 0.35) + (exerciseScore * 0.2) + (dietScore * 0.2));
+            metrics.energy = Math.round((sleepScore * 0.4) + (waterScore * 0.2) + (dietScore * 0.3) + (params.exercise > 0 ? 10 : -10));
+            metrics.focus = Math.round((sleepScore * 0.45) + (screenScore * 0.35) + (waterScore * 0.2));
+
+            // Constrain 0 - 100
+            for (let k in metrics) {
+                metrics[k] = Math.max(10, Math.min(100, metrics[k]));
+            }
+
+            // Dynamic avatar rendering based on computed health
+            updateAvatar();
+        }
+
+        function updateAvatar() {
+            const avatar = document.getElementById('avatar-container');
+            const badge = document.getElementById('avatar-status-badge');
+            const feedback = document.getElementById('avatar-feedback');
+            
+            let avgHealth = (metrics.physical + metrics.mental + metrics.energy + metrics.focus) / 4;
+
+            if (avgHealth >= 80) {
+                avatar.innerText = "😃";
+                avatar.className = "w-28 h-28 rounded-full bg-emerald-100 border-4 border-white shadow-md flex items-center justify-center text-6xl transition-all duration-300";
+                badge.innerText = "Sangat Bugar & Cerdas";
+                badge.className = "mt-1 inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200";
+                feedback.innerText = `"Aku merasa luar biasa segar! Pikiranku fokus sekali untuk belajar di kelas hari ini!"`;
+            } else if (avgHealth >= 60) {
+                avatar.innerText = "😐";
+                avatar.className = "w-28 h-28 rounded-full bg-yellow-100 border-4 border-white shadow-md flex items-center justify-center text-6xl transition-all duration-300";
+                badge.innerText = "Kondisi Sedang";
+                badge.className = "mt-1 inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-yellow-100 text-yellow-800 border border-yellow-200";
+                feedback.innerText = `"Tubuhku terasa oke, tapi agak sedikit kurang bertenaga. Coba tingkatkan pola hidup sehat!"`;
+            } else {
+                avatar.innerText = "🤢";
+                avatar.className = "w-28 h-28 rounded-full bg-rose-100 border-4 border-white shadow-md flex items-center justify-center text-6xl transition-all duration-300";
+                badge.innerText = "Kelelahan & Lemas";
+                badge.className = "mt-1 inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-200";
+                feedback.innerText = `"Duh... Kepalaku pening dan mengantuk sekali. Badanku juga rasanya sangat berat..."`;
+            }
+        }
+
+        function renderMetrics() {
+            // Update Text numbers
+            document.getElementById('metric-physical-text').innerText = `${metrics.physical}%`;
+            document.getElementById('metric-mental-text').innerText = `${metrics.mental}%`;
+            document.getElementById('metric-energy-text').innerText = `${metrics.energy}%`;
+            document.getElementById('metric-focus-text').innerText = `${metrics.focus}%`;
+
+            // Update Progress bars
+            document.getElementById('metric-physical-bar').style.width = `${metrics.physical}%`;
+            document.getElementById('metric-mental-bar').style.width = `${metrics.mental}%`;
+            document.getElementById('metric-energy-bar').style.width = `${metrics.energy}%`;
+            document.getElementById('metric-focus-bar').style.width = `${metrics.focus}%`;
+        }
+
+        function resetParameters() {
+            playSound('click');
+            document.getElementById('sleep-input').value = 8;
+            document.getElementById('water-input').value = 8;
+            document.getElementById('exercise-input').value = 30;
+            document.getElementById('screen-input').value = 2;
+            document.getElementById('diet-input').value = 'healthy';
+            updateParameters();
+        }
+
+        // Full Interactive Simulation Loop
+        function startSimulation() {
+            if (isSimulating) return;
+            isSimulating = true;
+            playSound('click');
+
+            const startBtn = document.getElementById('sim-control-btn');
+            startBtn.disabled = true;
+            startBtn.className = "w-full bg-slate-300 text-slate-500 font-bold py-3 px-4 rounded-xl flex items-center justify-center gap-2 cursor-not-allowed";
+            startBtn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> <span>MENYIMULASIKAN AKTIVITAS...</span>`;
+
+            let progress = 0;
+            const progressBar = document.getElementById('timeline-progress');
+            const clockDisplay = document.getElementById('clock-display');
+            const activityDisplay = document.getElementById('activity-display');
+
+            // Timeline phase configuration
+            const phases = [
+                { time: "06:00", act: "Bangun Pagi", sound: 'click', progress: 0 },
+                { time: "07:00", act: "Sarapan Pagi", sound: 'eat', progress: 15 },
+                { time: "10:00", act: "Belajar Kelas", sound: 'click', progress: 35 },
+                { time: "13:00", act: "Makan Siang", sound: 'eat', progress: 50 },
+                { time: "16:00", act: "Olahraga", sound: 'exercise', progress: 70 },
+                { time: "20:00", act: "Makan Malam", sound: 'eat', progress: 85 },
+                { time: "22:00", act: "Waktu Tidur", sound: 'success', progress: 100 }
+            ];
+
+            let phaseIdx = 0;
+
+            const interval = setInterval(() => {
+                if (phaseIdx < phases.length) {
+                    const currentPhase = phases[phaseIdx];
+                    progressBar.style.width = `${currentPhase.progress}%`;
+                    clockDisplay.innerText = currentPhase.time;
+                    activityDisplay.innerText = currentPhase.act;
+                    
+                    playSound(currentPhase.sound);
+                    phaseIdx++;
+                } else {
+                    clearInterval(interval);
+                    
+                    // Finalize Simulation
+                    isSimulating = false;
+                    startBtn.disabled = false;
+                    startBtn.className = "w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 px-4 rounded-xl shadow-lg shadow-emerald-200 hover:shadow-xl transition-all duration-200 flex items-center justify-center gap-2";
+                    startBtn.innerHTML = `<i class="fa-solid fa-play"></i> <span>JALANKAN SIMULASI HARI</span>`;
+                    
+                    showRapor();
+                }
+            }, 1000); // 1 second representing quick flow of day transitions
+        }
+
+        // Show the generated Report Card inside dialog
+        function showRapor() {
+            playSound('success');
+            
+            const gradeText = document.getElementById('report-grade');
+            const physicalText = document.getElementById('report-physical');
+            const mentalText = document.getElementById('report-mental');
+            const focusText = document.getElementById('report-focus');
+            const commentText = document.getElementById('report-comment');
+
+            physicalText.innerText = `${metrics.physical}%`;
+            mentalText.innerText = `${metrics.mental}%`;
+            focusText.innerText = `${metrics.focus}%`;
+
+            let avg = (metrics.physical + metrics.mental + metrics.focus) / 3;
+
+            if (avg >= 85) {
+                gradeText.innerText = "SANGAT SEHAT (Kategori Prima)";
+                gradeText.className = "text-xl font-black text-emerald-600";
+                commentText.innerText = `"Luar biasa! Karakter berhasil mempertahankan fokus & kebugaran fisik maksimal sepanjang hari. Pertahankan pilar hidup ini!"`;
+            } else if (avg >= 65) {
+                gradeText.innerText = "CUKUP SEHAT (Kategori Standar)";
+                gradeText.className = "text-xl font-black text-amber-600";
+                commentText.innerText = `"Cukup baik, tetapi ada beberapa penurunan energi akibat asupan nutrisi yang kurang pas atau durasi screen time berlebih. Tingkatkan lagi!"`;
+            } else {
+                gradeText.innerText = "KURANG SEHAT (Kategori Berisiko)";
+                gradeText.className = "text-xl font-black text-rose-600";
+                commentText.innerText = `"Kondisi karakter berisiko sakit! Kurang tidur, dehidrasi, dan terlalu sering mengonsumsi junk food melemahkan imunitas & fokus akademis."`;
+            }
+
+            // Sync with LKPD variables automatically
+            document.getElementById('lkpd-sleep').innerText = `${params.sleep} Jam`;
+            document.getElementById('lkpd-water').innerText = `${params.water} Gelas`;
+            document.getElementById('lkpd-exercise').innerText = `${params.exercise} Menit`;
+            document.getElementById('lkpd-health-score').innerText = `${Math.round(avg)}%`;
+
+            // Open Modal
+            document.getElementById('result-modal').classList.remove('hidden');
+        }
+
+        function closeResultModal() {
+            playSound('click');
+            document.getElementById('result-modal').classList.add('hidden');
+        }
+
+        function goToLKPD() {
+            closeResultModal();
+            switchTab('lkpd');
+        }
+
+        // BMI Calculator Engine
+        function calculateBMI() {
+            const weight = parseFloat(document.getElementById('bmi-weight').value);
+            const heightCm = parseFloat(document.getElementById('bmi-height').value);
+            
+            if (!weight || !heightCm) return;
+
+            const heightM = heightCm / 100;
+            const bmi = (weight / (heightM * heightM)).toFixed(1);
+            
+            document.getElementById('bmi-result-score').innerText = bmi;
+
+            const badge = document.getElementById('bmi-status-badge');
+
+            if (bmi < 18.5) {
+                badge.innerText = "Kurus (Kurang Berat Badan)";
+                badge.className = "font-extrabold text-xs text-blue-700 bg-blue-100 px-3 py-0.5 rounded-full";
+            } else if (bmi >= 18.5 && bmi < 25.0) {
+                badge.innerText = "Normal (Berat Badan Ideal)";
+                badge.className = "font-extrabold text-xs text-emerald-700 bg-emerald-100 px-3 py-0.5 rounded-full";
+            } else if (bmi >= 25.0 && bmi < 30.0) {
+                badge.innerText = "Kelebihan Berat Badan (Overweight)";
+                badge.className = "font-extrabold text-xs text-amber-700 bg-amber-100 px-3 py-0.5 rounded-full";
+            } else {
+                badge.innerText = "Obesitas (Sangat Berisiko)";
+                badge.className = "font-extrabold text-xs text-rose-700 bg-rose-100 px-3 py-0.5 rounded-full";
+            }
+        }
+
+        // Print and Generate LKPD Rapor
+        function printLKPD() {
+            playSound('success');
+            
+            const studentName = document.getElementById('student-name').value || "Siswa SMA N 1 Sukasada";
+            const studentClass = document.getElementById('student-class').value || "X";
+            const studentAbs = document.getElementById('student-absent').value || "-";
+            const bmiScore = document.getElementById('bmi-result-score').innerText;
+            const bmiStatus = document.getElementById('bmi-status-badge').innerText;
+
+            const q1 = document.getElementById('lkpd-q1').value || "Belum diisi.";
+            const q2 = document.getElementById('lkpd-q2').value || "Belum diisi.";
+            const q3 = document.getElementById('lkpd-q3').value || "Belum diisi.";
+
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html>
+                <head>
+                    <title>Rapor Praktikum Budaya Hidup Sehat</title>
+                    <script src="https://cdn.tailwindcss.com"><\/script>
+                </head>
+                <body class="p-8 text-slate-800 bg-white">
+                    <div class="max-w-3xl mx-auto border-2 border-emerald-600 p-8 rounded-2xl">
+                        <!-- Kop Surat Sekolah -->
+                        <div class="text-center border-b-2 border-slate-300 pb-4 mb-6">
+                            <h1 class="text-2xl font-black text-emerald-800">SMA NEGERI 1 SUKASADA</h1>
+                            <p class="text-xs text-slate-500">Mencetak Generasi Sehat, Tangguh, dan Berbudaya</p>
+                            <p class="text-sm font-bold mt-1 text-slate-700">RAPOR HASIL PRAKTIKUM: BUDAYA HIDUP SEHAT (FASE E)</p>
+                        </div>
+
+                        <!-- Identitas -->
+                        <div class="grid grid-cols-2 gap-4 mb-6 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                            <div>
+                                <p class="text-xs"><span class="font-bold">Nama Praktikan:</span> ${studentName}</p>
+                                <p class="text-xs"><span class="font-bold">Kelas:</span> ${studentClass}</p>
+                            </div>
+                            <div>
+                                <p class="text-xs"><span class="font-bold">Nomor Absen:</span> ${studentAbs}</p>
+                                <p class="text-xs"><span class="font-bold">Tanggal Pengujian:</span> ${new Date().toLocaleDateString('id-ID')}</p>
+                            </div>
+                        </div>
+
+                        <!-- Hasil BMI -->
+                        <div class="mb-6">
+                            <h3 class="font-bold text-sm text-emerald-800 border-b pb-1 mb-2">I. Hasil Pengukuran Biometrik</h3>
+                            <div class="flex justify-between items-center bg-emerald-50 p-3 rounded-lg border border-emerald-200">
+                                <span class="text-xs font-semibold">Indeks Massa Tubuh (IMT/BMI):</span>
+                                <span class="text-sm font-black text-emerald-800">${bmiScore} (${bmiStatus})</span>
+                            </div>
+                        </div>
+
+                        <!-- Hasil Parameter Simulasi -->
+                        <div class="mb-6">
+                            <h3 class="font-bold text-sm text-emerald-800 border-b pb-1 mb-2">II. Hasil Simulasi Pilihan Gaya Hidup</h3>
+                            <div class="grid grid-cols-4 gap-2 text-center text-xs">
+                                <div class="border p-2 rounded">
+                                    <p class="font-bold">Tidur</p>
+                                    <p>${params.sleep} Jam</p>
+                                </div>
+                                <div class="border p-2 rounded">
+                                    <p class="font-bold">Asupan Air</p>
+                                    <p>${params.water} Gelas</p>
+                                </div>
+                                <div class="border p-2 rounded">
+                                    <p class="font-bold">Olahraga</p>
+                                    <p>${params.exercise} Menit</p>
+                                </div>
+                                <div class="border p-2 rounded bg-emerald-50">
+                                    <p class="font-bold">Skor Akhir</p>
+                                    <p class="font-bold text-emerald-700">${document.getElementById('lkpd-health-score').innerText}</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Analisis Respon -->
+                        <div class="mb-6 space-y-4">
+                            <h3 class="font-bold text-sm text-emerald-800 border-b pb-1">III. Jawaban Pertanyaan Analisis & Refleksi</h3>
+                            <div>
+                                <p class="text-xs font-bold text-slate-700">1. Analisis hubungan tidur dengan fokus belajar:</p>
+                                <p class="text-xs text-slate-600 bg-slate-50 p-2.5 rounded mt-1 border border-slate-100 italic">"${q1}"</p>
+                            </div>
+                            <div>
+                                <p class="text-xs font-bold text-slate-700">2. Analisis dampak buruk junk food & makanan manis:</p>
+                                <p class="text-xs text-slate-600 bg-slate-50 p-2.5 rounded mt-1 border border-slate-100 italic">"${q2}"</p>
+                            </div>
+                            <div>
+                                <p class="text-xs font-bold text-slate-700">3. Rencana konkrit budaya hidup sehat harian:</p>
+                                <p class="text-xs text-slate-600 bg-slate-50 p-2.5 rounded mt-1 border border-slate-100 italic">"${q3}"</p>
+                            </div>
+                        </div>
+
+                        <!-- Paraf Penilaian -->
+                        <div class="mt-12 flex justify-between text-xs">
+                            <div class="text-center w-40">
+                                <p>Siswa Praktikan,</p>
+                                <div class="h-16"></div>
+                                <p class="font-bold border-t border-slate-400 pt-1">${studentName}</p>
+                            </div>
+                            <div class="text-center w-40">
+                                <p>Guru PJOK/Biologi,</p>
+                                <div class="h-16"></div>
+                                <p class="font-bold border-t border-slate-400 pt-1">SMA N 1 SUKASADA</p>
+                            </div>
+                        </div>
+                    </div>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        // Global Reset Lab Maya
+        function resetLab() {
+            playSound('success');
+            resetParameters();
+            document.getElementById('student-name').value = "";
+            document.getElementById('student-absent').value = "";
+            document.getElementById('lkpd-q1').value = "";
+            document.getElementById('lkpd-q2').value = "";
+            document.getElementById('lkpd-q3').value = "";
+            document.getElementById('bmi-weight').value = 55;
+            document.getElementById('bmi-height').value = 160;
+            calculateBMI();
+            switchTab('teori');
+        }
+
+        // Initialize elements on load
+        window.onload = function() {
+            updateParameters();
+            calculateBMI();
+            // Default to start with 'teori' so kids read the info first
+            switchTab('teori');
+        };
+    </script>
+</body>
+</html>
